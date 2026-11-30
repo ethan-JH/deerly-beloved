@@ -341,7 +341,7 @@ export const COPY = {
           GUYS. You have to go to *Fountain Antiques* (not for clothes but for
           STUFF). It is almost right opposite Toast and if you have the patience
           to wade through 2 huge floors of random (old) crap you might find some
-          treasure i.e. my 70s babysham champagne glass beauties.
+          treasure i.e. my babysham beauties.
         `,
         places: [
           { name: `Fountain Antiques`, mapQuery: `Fountain Antiques Centre, High Street, Honiton` },
@@ -354,22 +354,24 @@ export const COPY = {
           sea, *Sidmouth* is your closest bet. *The Fort Cafe* on the front or
           *The Clock Tower* up the top in Connaught Gardens. There are also some
           cafes further in town and some shops to have a poke around in if you
-          fancy.
+          fancy. Special mention goes to *Beer* beach (pretty) and *Branscombe*
+          (more remote but pretty).
         `,
         places: [
           { name: `Sidmouth seafront`, mapQuery: `Sidmouth Esplanade, Sidmouth, Devon` },
           { name: `The Fort Cafe`, mapQuery: `Fort Cafe, The Esplanade, Sidmouth, EX10 8NS` },
           { name: `The Clock Tower`, mapQuery: `Clock Tower Cafe, Connaught Gardens, Peak Hill Road, Sidmouth, EX10 8RZ` },
+          { name: `Beer beach`, mapQuery: `Beer Beach, Beer, Seaton, Devon` },
+          { name: `Branscombe`, mapQuery: `Branscombe Mouth Beach, Branscombe, Devon, EX12 3DP` },
         ],
       },
       {
         heading: `Park run (and cafes)`,
         body: `
           There is a park run at *Killerton House* on Saturday morning. Lovely
-          grounds, the cafe is fine but room for improvement (they get points
-          knocked off for self service and not enough space to queue), the shop
-          though is great and if you have a membership the house itself is
-          really nice too.
+          grounds, the cafe is fine but room for improvement, the shop though
+          is great and if you have a membership the house itself is really nice
+          too.
         `,
         places: [
           { name: `Killerton House`, mapQuery: `Killerton House, Broadclyst, Exeter, EX5 3LE` },
@@ -380,9 +382,9 @@ export const COPY = {
         body: `
           Finally there are LOADS of walks we can recommend. There are 3 that
           start and end in the village, one is about 1.5 miles but the other two
-          are legit. The *Broadhembury Circular* below is the one we do all the
-          time and the one to go for if you only do one. For the others, open up
-          AllTrails and search Broadhembury, or just grab one of us on the day.
+          are legit. The *Broadhembury Circular* a.k.a. the glider field walk,
+          linked below, is the one we do all the time. For the others, open up
+          AllTrails and search Broadhembury.
         `,
         places: [
           { name: `Broadhembury village`, mapQuery: `Broadhembury, Honiton, Devon, EX14 3NF` },
