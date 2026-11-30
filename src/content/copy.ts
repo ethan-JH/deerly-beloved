@@ -380,8 +380,9 @@ export const COPY = {
         body: `
           Finally there are LOADS of walks we can recommend. As a starter there
           are 3 that start and end in the village, one is about 1.5 miles but
-          the other two are legit. Have a browse of what's around Broadhembury
-          below, or grab one of us on the day and we'll point you at our
+          the other two are legit. AllTrails is the easiest way to find them:
+          open it up and *search Broadhembury* to see what comes up around the
+          village. Or just grab one of us on the day and we'll point you at our
           favourites.
         `,
         places: [
@@ -390,9 +391,12 @@ export const COPY = {
       },
     ],
 
-    // Shown under the walks section
-    walksLinkLabel: `BROWSE WALKS ON ALLTRAILS`,
-    walksLinkUrl: `https://www.alltrails.com/search?q=Broadhembury`,
+    // Shown under the walks section. Points at the AllTrails home page rather
+    // than a prefilled search: their /search?q= URL ignores the query and dumps
+    // you on a generic explore page, so the copy above tells people to search
+    // the village themselves instead of pretending the link does it for them.
+    walksLinkLabel: `OPEN ALLTRAILS`,
+    walksLinkUrl: `https://www.alltrails.com/`,
   },
 
   /* ============================ TRAVEL PAGE ============================ */
