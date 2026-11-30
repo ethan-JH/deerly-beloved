@@ -378,12 +378,11 @@ export const COPY = {
       {
         heading: `Walks`,
         body: `
-          Finally there are LOADS of walks we can recommend. As a starter there
-          are 3 that start and end in the village, one is about 1.5 miles but
-          the other two are legit. AllTrails is the easiest way to find them:
-          open it up and *search Broadhembury* to see what comes up around the
-          village. Or just grab one of us on the day and we'll point you at our
-          favourites.
+          Finally there are LOADS of walks we can recommend. There are 3 that
+          start and end in the village, one is about 1.5 miles but the other two
+          are legit. The *Broadhembury Circular* below is the one we do all the
+          time and the one to go for if you only do one. For the others, open up
+          AllTrails and search Broadhembury, or just grab one of us on the day.
         `,
         places: [
           { name: `Broadhembury village`, mapQuery: `Broadhembury, Honiton, Devon, EX14 3NF` },
@@ -391,12 +390,18 @@ export const COPY = {
       },
     ],
 
-    // Shown under the walks section. Points at the AllTrails home page rather
-    // than a prefilled search: their /search?q= URL ignores the query and dumps
-    // you on a generic explore page, so the copy above tells people to search
-    // the village themselves instead of pretending the link does it for them.
-    walksLinkLabel: `OPEN ALLTRAILS`,
-    walksLinkUrl: `https://www.alltrails.com/`,
+    // Walk links, shown under the walks section. Named routes first, then
+    // AllTrails itself for browsing. Add the other two village walks here when
+    // we track down their pages.
+    //
+    // The last one is the bare home page on purpose: AllTrails' /search?q= URL
+    // ignores the query and dumps you on a generic explore page, so the copy
+    // above tells people to search the village rather than pretending a link
+    // does it for them.
+    walkLinks: [
+      { label: `BROADHEMBURY CIRCULAR`, url: `https://www.alltrails.com/en-gb/trail/england/devon/broadhembury-circular` },
+      { label: `MORE ON ALLTRAILS`,     url: `https://www.alltrails.com/` },
+    ],
   },
 
   /* ============================ TRAVEL PAGE ============================ */

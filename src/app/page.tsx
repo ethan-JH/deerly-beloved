@@ -727,16 +727,17 @@ function WindowContent({ id, invite, onOpenWindow }: { id: string; invite: Invit
                 {section.places.map(place => (
                   <MapLink key={place.name} query={place.mapQuery} label={place.name.toUpperCase()} />
                 ))}
-                {section.heading === 'Walks' && (
+                {section.heading === 'Walks' && COPY.whatToDo.walkLinks.map(link => (
                   <a
-                    href={COPY.whatToDo.walksLinkUrl}
+                    key={link.url}
+                    href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-[family-name:var(--font-vt323)] text-xs tracking-widest text-[var(--color-primary)] underline underline-offset-2"
                   >
-                    🥾 {COPY.whatToDo.walksLinkLabel}
+                    🥾 {link.label}
                   </a>
-                )}
+                ))}
               </div>
             </div>
           ))}
