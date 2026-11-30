@@ -309,6 +309,92 @@ export const COPY = {
     },
   },
 
+  /* =========================== WHAT TO DO PAGE ========================= */
+  // Bechan's recommendations for filling the gaps in the weekend. Each place
+  // has a mapQuery for its directions link; keep the addresses accurate or the
+  // pin lands in the wrong town.
+  whatToDo: {
+    title: `What To Do`,
+
+    intro: `
+      There's a fair bit of weekend either side of the wedding itself, so here
+      are our favourite ways to fill it.
+    `,
+
+    sections: [
+      {
+        heading: `Cafes`,
+        body: `
+          If you are around on Saturday morning and in search of food my first
+          recommendation would be *Toast* in Honiton. There's a *Boston Tea
+          Party* at the other end but that's more just for cakes (which Toast
+          has as well).
+        `,
+        places: [
+          { name: `Toast`, mapQuery: `Toast, 155 High Street, Honiton, EX14 1LQ` },
+          { name: `Boston Tea Party`, mapQuery: `Boston Tea Party, High Street, Honiton` },
+        ],
+      },
+      {
+        heading: `Tat shop`,
+        body: `
+          GUYS. You have to go to *Fountain Antiques* (not for clothes but for
+          STUFF). It is almost right opposite Toast and if you have the patience
+          to wade through 2 huge floors of random (old) crap you might find some
+          treasure i.e. my 70s babysham champagne glass beauties.
+        `,
+        places: [
+          { name: `Fountain Antiques`, mapQuery: `Fountain Antiques Centre, High Street, Honiton` },
+        ],
+      },
+      {
+        heading: `Beaches (and cafes)`,
+        body: `
+          Further afield if you fancy a mooch down the beach and/or a dip in the
+          sea, *Sidmouth* is your closest bet. *The Fort Cafe* on the front or
+          *The Clock Tower* up the top in Connaught Gardens. There are also some
+          cafes further in town and some shops to have a poke around in if you
+          fancy.
+        `,
+        places: [
+          { name: `Sidmouth seafront`, mapQuery: `Sidmouth Esplanade, Sidmouth, Devon` },
+          { name: `The Fort Cafe`, mapQuery: `Fort Cafe, The Esplanade, Sidmouth, EX10 8NS` },
+          { name: `The Clock Tower`, mapQuery: `Clock Tower Cafe, Connaught Gardens, Peak Hill Road, Sidmouth, EX10 8RZ` },
+        ],
+      },
+      {
+        heading: `Park run (and cafes)`,
+        body: `
+          There is a park run at *Killerton House* on Saturday morning. Lovely
+          grounds, the cafe is fine but room for improvement (they get points
+          knocked off for self service and not enough space to queue), the shop
+          though is great and if you have a membership the house itself is
+          really nice too.
+        `,
+        places: [
+          { name: `Killerton House`, mapQuery: `Killerton House, Broadclyst, Exeter, EX5 3LE` },
+        ],
+      },
+      {
+        heading: `Walks`,
+        body: `
+          Finally there are LOADS of walks we can recommend. As a starter there
+          are 3 that start and end in the village, one is about 1.5 miles but
+          the other two are legit. Have a browse of what's around Broadhembury
+          below, or grab one of us on the day and we'll point you at our
+          favourites.
+        `,
+        places: [
+          { name: `Broadhembury village`, mapQuery: `Broadhembury, Honiton, Devon, EX14 3NF` },
+        ],
+      },
+    ],
+
+    // Shown under the walks section
+    walksLinkLabel: `BROWSE WALKS ON ALLTRAILS`,
+    walksLinkUrl: `https://www.alltrails.com/search?q=Broadhembury`,
+  },
+
   /* ============================ TRAVEL PAGE ============================ */
   travel: {
     title: `Getting There`,

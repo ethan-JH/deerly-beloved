@@ -57,6 +57,7 @@ const FALLBACK_POSITIONS: Record<string, { x: number; y: number }> = {
   itinerary: { x: 220, y: 100 },
   travel:    { x: 180, y: 120 },
   faq:       { x: 260, y: 90  },
+  whattodo:  { x: 200, y: 140 },
   secret:    { x: 140, y: 100 },
 }
 
@@ -67,6 +68,7 @@ const STAGGER: Record<string, { x: number; y: number }> = {
   itinerary: { x: 20,  y: 20 },
   travel:    { x: -20, y: 40 },
   faq:       { x: 60,  y: 10 },
+  whattodo:  { x: -30, y: 60 },
   secret:    { x: -60, y: 20 },
 }
 
@@ -78,6 +80,7 @@ const MOBILE_STAGGER: Record<string, { x: number; y: number }> = {
   itinerary: { x:  18, y: 65 },
   travel:    { x: -18, y: 85 },
   faq:       { x:  10, y: 70 },
+  whattodo:  { x: -10, y: 80 },
   secret:    { x:   0, y: 60 },
 }
 
@@ -88,6 +91,7 @@ const WINDOWS_CONFIG = [
   { id: 'itinerary', label: 'ITINERARY', icon: '/icons/itinerary.png', title: 'ITINERARY'       },
   { id: 'travel',    label: 'TRAVEL',    icon: '/icons/travel.png',    title: 'TRAVEL'          },
   { id: 'faq',       label: 'FAQ',       icon: '/icons/faq.png',       title: 'FAQ'             },
+  { id: 'whattodo',  label: 'WHAT TO DO', icon: '/icons/whattodo.png', title: 'WHAT TO DO'      },
   { id: 'secret',    label: 'SECRET',    icon: '/icons/secret.png',    title: 'BREAKOUT!'       },
 ]
 
@@ -700,6 +704,41 @@ function WindowContent({ id, invite, onOpenWindow }: { id: string; invite: Invit
           <h2 className="crispy font-[family-name:var(--font-playfair)] italic text-4xl text-[var(--color-primary)] mb-4">{COPY.faq.title}</h2>
           {COPY.faq.questions.map(item => (
             <FaqItem key={item.q} q={item.q} a={renderCopy(item.a)} />
+          ))}
+        </div>
+      )
+    case 'whattodo':
+      return (
+        <div className="p-8">
+          <h2 className="crispy font-[family-name:var(--font-playfair)] italic text-4xl text-[var(--color-primary)] mb-2">{COPY.whatToDo.title}</h2>
+          <p className="crispy font-[family-name:var(--font-playfair)] text-sm text-[var(--color-muted)] leading-relaxed mb-5">
+            {flow(COPY.whatToDo.intro)}
+          </p>
+
+          {COPY.whatToDo.sections.map(section => (
+            <div key={section.heading} className="mb-5 last:mb-0">
+              <h3 className="font-[family-name:var(--font-vt323)] text-xl tracking-widest text-[var(--color-primary)] mb-1">
+                {section.heading.toUpperCase()}
+              </h3>
+              <p className="crispy font-[family-name:var(--font-playfair)] text-sm text-[var(--color-muted)] leading-relaxed mb-2">
+                {renderCopy(section.body)}
+              </p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                {section.places.map(place => (
+                  <MapLink key={place.name} query={place.mapQuery} label={place.name.toUpperCase()} />
+                ))}
+                {section.heading === 'Walks' && (
+                  <a
+                    href={COPY.whatToDo.walksLinkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-[family-name:var(--font-vt323)] text-xs tracking-widest text-[var(--color-primary)] underline underline-offset-2"
+                  >
+                    🥾 {COPY.whatToDo.walksLinkLabel}
+                  </a>
+                )}
+              </div>
+            </div>
           ))}
         </div>
       )
