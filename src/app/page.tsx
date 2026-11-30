@@ -91,7 +91,7 @@ const WINDOWS_CONFIG = [
   { id: 'itinerary', label: 'ITINERARY', icon: '/icons/itinerary.png', title: 'ITINERARY'       },
   { id: 'travel',    label: 'TRAVEL',    icon: '/icons/travel.png',    title: 'TRAVEL'          },
   { id: 'faq',       label: 'FAQ',       icon: '/icons/faq.png',       title: 'FAQ'             },
-  { id: 'whattodo',  label: 'WHAT TO DO', icon: '/icons/whattodo.png', title: 'WHAT TO DO'      },
+  { id: 'whattodo',  label: 'GUIDEBOOK',  icon: '/icons/whattodo.png', title: 'GUIDEBOOK'       },
   { id: 'secret',    label: 'SECRET',    icon: '/icons/secret.png',    title: 'BREAKOUT!'       },
 ]
 

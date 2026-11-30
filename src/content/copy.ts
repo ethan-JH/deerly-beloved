@@ -314,7 +314,7 @@ export const COPY = {
   // has a mapQuery for its directions link; keep the addresses accurate or the
   // pin lands in the wrong town.
   whatToDo: {
-    title: `What To Do`,
+    title: `Bechan's East Devon Guidebook`,
 
     intro: `
       There's a fair bit of weekend either side of the wedding itself, so here
