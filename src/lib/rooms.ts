@@ -19,7 +19,8 @@ export interface RoomInfo {
 
 export const ROOM_TYPES = {
   main_house_double: { label: 'Main House Double', shortLabel: 'MH DBL',    price: '£150 per night',  capacity: 14 },
-  garden_double:     { label: 'Garden Double',     shortLabel: 'GDN DBL',   price: '£150 per night',  capacity: 14 },
+  // 13, not 14: one of the garden doubles was turned into the triple below
+  garden_double:     { label: 'Garden Double',     shortLabel: 'GDN DBL',   price: '£150 per night',  capacity: 13 },
   garden_single:     { label: 'Garden Single',     shortLabel: 'GDN SGL',   price: '£75 per night',   capacity: 2  },
   // Three single beds in one garden room. The price is for the whole room, so
   // whoever is in it splits it; the shared-room note on the RSVP says so.
