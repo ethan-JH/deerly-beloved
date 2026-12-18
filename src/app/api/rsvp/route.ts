@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server'
 import { Resend } from 'resend'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { buildRsvpEmail, buildAdminRsvpEmail, CONTACT_EMAIL } from '@/lib/rsvp-email'
-import { getRoomShareName } from '@/lib/room-share'
+import { getRoomShareNames } from '@/lib/room-share'
 
 export async function POST(request: NextRequest) {
   const inviteId = request.cookies.get('guest_session')?.value
@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
       guests: guests ?? [],
       roomCounts: invite?.room_counts ?? {},
       roomAccepted: invite?.room_accepted ?? {},
-      roomShareWith: await getRoomShareName(db, invite?.room_share_id, inviteId),
+      roomShareWith: await getRoomShareNames(db, invite?.room_share_id, inviteId),
     }
 
     // 1. Confirmation to the guest, if they gave us an address.

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
-import { getRoomShareName } from '@/lib/room-share'
+import { getRoomShareNames } from '@/lib/room-share'
 
 export async function GET(request: NextRequest) {
   const inviteId = request.cookies.get('guest_session')?.value
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
 
   // Whoever this invite is sharing a room with. Only their display name is
   // resolved and sent — never their id or passcode.
-  const room_share_with = await getRoomShareName(db, invite.room_share_id, inviteId)
+  const room_share_with = await getRoomShareNames(db, invite.room_share_id, inviteId)
 
   const { data: guests } = await db
     .from('guests')

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { COPY } from '@/content/copy'
 import { renderCopy, flow } from '@/content/render'
 import { PLACE_PHOTOS } from '@/lib/place-photos'
-import { roomInfo } from '@/lib/rooms'
+import { roomInfo, joinNames } from '@/lib/rooms'
 
 interface GuestMember {
   id: string
@@ -20,8 +20,9 @@ interface RsvpInvite {
   email: string | null
   room_counts: Record<string, number>
   room_accepted: Record<string, (boolean | null)[]>
-  // Display name of the invite sharing this room, when there is one
-  room_share_with: string | null
+  // Display names of the other invites sharing this room, if any. Two singles
+  // in a double is one name; the garden triple is two.
+  room_share_with: string[]
   friday_invited: boolean
   guests: GuestMember[]
   sunday_venue_address: string | null
@@ -311,9 +312,9 @@ export function RsvpForm({ invite, onOpenItinerary }: { invite: RsvpInvite | nul
           {hasRooms && (
             <div className="space-y-0.5">
               <div className="font-[family-name:var(--font-vt323)] text-xs tracking-widest text-[var(--color-primary)]">ROOMS</div>
-              {invite.room_share_with && (
+              {invite.room_share_with.length > 0 && (
                 <div className="font-[family-name:var(--font-vt323)] text-xs tracking-widest text-[var(--color-muted)]">
-                  SHARING WITH: {invite.room_share_with.toUpperCase()}
+                  SHARING WITH: {joinNames(invite.room_share_with).toUpperCase()}
                 </div>
               )}
               {assignedRooms.flatMap(([type, count]) => {
@@ -396,9 +397,14 @@ export function RsvpForm({ invite, onOpenItinerary }: { invite: RsvpInvite | nul
                 <p className="crispy font-[family-name:var(--font-playfair)] text-sm text-[var(--color-muted)] leading-relaxed">
                   {renderCopy(COPY.rsvp.roomsIntro)}
                 </p>
-                {invite.room_share_with && (
+                {invite.room_share_with.length > 0 && (
                   <p className="crispy font-[family-name:var(--font-playfair)] text-sm text-[var(--color-muted)] leading-relaxed">
-                    {renderCopy(COPY.rsvp.sharedRoom.replace('{partner}', invite.room_share_with))}
+                    {renderCopy(
+                      COPY.rsvp.sharedRoom
+                        .replace('{others}', joinNames(invite.room_share_with))
+                        // +1 for the guest reading it
+                        .replace('{count}', String(invite.room_share_with.length + 1)),
+                    )}
                   </p>
                 )}
                 <div className="space-y-1.5">

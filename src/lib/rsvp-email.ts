@@ -1,4 +1,4 @@
-import { roomInfo } from '@/lib/rooms'
+import { roomInfo, joinNames } from '@/lib/rooms'
 
 // Real inbox guests can write to. partytime@ is send-only (Resend receiving is
 // off), so replies work but a fresh email to that address would bounce.
@@ -34,19 +34,19 @@ export interface RsvpEmailOpts {
   roomCounts: Record<string, number>
   roomAccepted: Record<string, (boolean | null)[]>
   // Display name of the invite sharing this room, when there is one
-  roomShareWith: string | null
+  roomShareWith: string[]
   siteUrl: string
 }
 
-// The room name and rate, plus "(sharing with Sam)" where it applies.
-// Shared by the HTML and plaintext room lists so they can't drift.
+// The room name and rate, plus "(sharing with Athena and Serena)" where it
+// applies. Shared by the HTML and plaintext room lists so they can't drift.
 function roomLabel(
-  type: string, count: number, index: number, shareWith: string | null,
+  type: string, count: number, index: number, shareWith: string[],
 ): string | null {
   const info = roomInfo(type)
   if (!info) return null
   const nth = count > 1 ? ` #${index + 1}` : ''
-  const shared = shareWith ? ` (sharing with ${shareWith})` : ''
+  const shared = shareWith.length > 0 ? ` (sharing with ${joinNames(shareWith)})` : ''
   return `${info.label}${nth} — ${info.price}${shared}`
 }
 
@@ -76,7 +76,7 @@ function guestBlock(g: RsvpEmailGuest, showName: boolean): string {
 function roomsBlock(
   roomCounts: Record<string, number>,
   roomAccepted: Record<string, (boolean | null)[]>,
-  roomShareWith: string | null,
+  roomShareWith: string[],
 ): string {
   const rows = Object.entries(roomCounts)
     .filter(([, n]) => n > 0)
@@ -96,7 +96,7 @@ function roomsBlock(
 function roomsText(
   roomCounts: Record<string, number>,
   roomAccepted: Record<string, (boolean | null)[]>,
-  roomShareWith: string | null,
+  roomShareWith: string[],
 ): string[] {
   const lines = Object.entries(roomCounts)
     .filter(([, n]) => n > 0)
@@ -196,7 +196,7 @@ export interface AdminRsvpEmailOpts {
   guests: RsvpEmailGuest[]
   roomCounts: Record<string, number>
   roomAccepted: Record<string, (boolean | null)[]>
-  roomShareWith: string | null
+  roomShareWith: string[]
   // Address on the invite, or null when they didn't leave one
   guestEmail: string | null
   adminUrl: string

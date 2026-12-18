@@ -21,9 +21,10 @@
  *            `the big day is *Saturday 12th June* and we can't wait`
  *     6. [itinerary] turns into a link to the itinerary page. Keep it as is.
  *     7. [github] turns into the link to the code. Keep it as is.
- *     8. {partner} turns into the name of the guest someone is sharing a room
- *        with. Only used in sharedRoom below. Keep it exactly as it is, curly
- *        brackets and all, or that guest's name won't appear.
+ *     8. {others} turns into the names of the people someone is sharing a room
+ *        with, and {count} into how many are in that room altogether. Both are
+ *        only used in sharedRoom below. Keep them exactly as they are, curly
+ *        brackets and all, or the names and the number won't appear.
  *
  *   ABOUT LINE BREAKS
  *     Longer text is split across several lines so you never have to scroll
@@ -101,11 +102,12 @@ export const COPY = {
       Just let us know and we'll give someone else the bragging rights.
     `,
 
-    // Only shown to guests we've put in a room with someone from a different
-    // invite. {partner} becomes their name.
+    // Only shown to guests we've put in a room with people from other
+    // invites. {others} becomes their names, {count} the number sharing.
     sharedRoom: `
-      Quick note: we've put you down to share this room with *{partner}*. We
-      figured you two wouldn't mind in the slightest, but do give us a shout if
+      Quick note: we've put you down to share this room with *{others}*. The
+      price above is for the whole room, split {count} ways between you. We
+      figured you wouldn't mind in the slightest, but do give us a shout if
       you'd rather we sorted something else out.
     `,
 

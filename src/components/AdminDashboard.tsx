@@ -67,13 +67,16 @@ const BLANK_DRAFT: NewDraft = {
 
 // The other invite in a room share, if the pairing is intact. Returns null for
 // a dangling share id, which is what a half-deleted pair would leave behind.
-function sharePartner(invites: Invite[], invite: Invite): Invite | null {
-  if (!invite.room_share_id) return null
-  return invites.find(i => i.id !== invite.id && i.room_share_id === invite.room_share_id) ?? null
+// Everyone else in this invite's room. Any number can share one room: two
+// singles in a double, three in the garden triple. Empty for a dangling share
+// id, which is what a half-deleted group would leave behind.
+function sharePartners(invites: Invite[], invite: Invite): Invite[] {
+  if (!invite.room_share_id) return []
+  return invites.filter(i => i.id !== invite.id && i.room_share_id === invite.room_share_id)
 }
 
-function sharePartnerName(invites: Invite[], invite: Invite): string | null {
-  return sharePartner(invites, invite)?.display_name ?? null
+function sharePartnerNames(invites: Invite[], invite: Invite): string {
+  return sharePartners(invites, invite).map(i => i.display_name).join(', ')
 }
 
 function rsvpStatus(invite: Invite): 'done' | 'partial' | 'none' {
@@ -339,10 +342,6 @@ export function AdminDashboard() {
     }
     return totals
   })()
-  const mainHouseRooms    = roomTotals.main_house_double ?? 0
-  const gardenDblRooms    = roomTotals.garden_double ?? 0
-  const gardenSglRooms    = roomTotals.garden_single ?? 0
-  const treehouseRooms    = roomTotals.treehouse ?? 0
   const dietaryGuests     = allGuests.filter(g => g.dietary)
 
   // ── Actions ───────────────────────────────────────────────────────────────
@@ -387,47 +386,76 @@ export function AdminDashboard() {
   // because each guest's RSVP reads its own invite and each answers the room's
   // yes/no separately — the shared id is what stops the totals counting it
   // twice. Copying is destructive to the partner's existing rooms, so confirm.
-  async function linkRooms(invite: Invite, partnerId: string) {
-    const partner = invites.find(i => i.id === partnerId)
-    if (!partner) return
+  async function linkRooms(invite: Invite, targetId: string) {
+    const target = invites.find(i => i.id === targetId)
+    if (!target) return
 
-    const rooms = Object.entries(invite.room_counts ?? {}).filter(([, n]) => n > 0)
+    // Joining a room that already exists versus starting a new one. When the
+    // target is already sharing, their group defines the room and this invite
+    // adopts it — that's how a third person gets into the garden triple.
+    // Otherwise the two of them start a group around this invite's room.
+    const joiningExisting = !!target.room_share_id
+    const source = joiningExisting ? target : invite
+    const shareId = target.room_share_id ?? crypto.randomUUID()
+
+    const rooms = Object.entries(source.room_counts ?? {}).filter(([, n]) => n > 0)
     if (rooms.length === 0) {
-      alert(`${invite.display_name} has no room to share. Give them one first, then link.`)
+      alert(`${source.display_name} has no room to share. Give them one first, then link.`)
       return
     }
     const summary = rooms.map(([t, n]) => `${roomInfo(t)?.shortLabel ?? t}${n > 1 ? ` ×${n}` : ''}`).join(', ')
-    if (!confirm(
-      `Put ${invite.display_name} and ${partner.display_name} in the same room?\n\n` +
-      `${partner.display_name}'s rooms will be replaced with ${invite.display_name}'s (${summary}), ` +
-      `and the pair will count as one room in the totals.`
-    )) return
+    const groupNames = [source.display_name, ...sharePartners(invites, source).map(i => i.display_name)]
+
+    const message = joiningExisting
+      ? `Put ${invite.display_name} in the same room as ${groupNames.join(', ')}?\n\n` +
+        `${invite.display_name}'s rooms will be replaced with that room (${summary}), ` +
+        `and the ${groupNames.length + 1} of them will count as one room in the totals.`
+      : `Put ${invite.display_name} and ${target.display_name} in the same room?\n\n` +
+        `${target.display_name}'s rooms will be replaced with ${invite.display_name}'s (${summary}), ` +
+        `and the pair will count as one room in the totals.`
+    if (!confirm(message)) return
 
     setSaving(true)
-    const shareId = crypto.randomUUID()
-    await Promise.all([
-      patchInvite(invite.id,  { room_share_id: shareId }),
-      patchInvite(partner.id, { room_share_id: shareId, room_counts: invite.room_counts }),
-    ])
+    await Promise.all(
+      joiningExisting
+        ? [patchInvite(invite.id, { room_share_id: shareId, room_counts: source.room_counts })]
+        : [
+            patchInvite(invite.id, { room_share_id: shareId }),
+            patchInvite(target.id, { room_share_id: shareId, room_counts: source.room_counts }),
+          ]
+    )
     setLinkingId(null)
     await load()
     setSaving(false)
   }
 
-  // Clears both sides. Rooms are left alone: they're now two separate rooms, and
-  // which one to drop is the admin's call, not ours.
+  // Takes this invite out of the room and leaves everyone else in it, so one of
+  // three dropping out doesn't force you to rebuild the group. A group of one
+  // isn't a share, so the last person left gets cleared too.
+  //
+  // Rooms are left alone throughout: they're separate rooms now, and which to
+  // drop is the admin's call, not ours.
   async function unlinkRooms(invite: Invite) {
-    const partner = sharePartner(invites, invite)
-    if (!confirm(
-      partner
-        ? `Separate ${invite.display_name} and ${partner.display_name}?\n\nBoth keep their rooms, so the totals will go up by one.`
-        : `Clear the room share on ${invite.display_name}?`
-    )) return
+    const others = sharePartners(invites, invite)
+    const strandedAlone = others.length === 1
+
+    const message =
+      others.length === 0
+        ? `Clear the room share on ${invite.display_name}?`
+        : strandedAlone
+          ? `Separate ${invite.display_name} and ${others[0].display_name}?\n\n` +
+            `Both keep their rooms, so the totals will go up by one.`
+          : `Take ${invite.display_name} out of the room they share with ` +
+            `${others.map(i => i.display_name).join(', ')}?\n\n` +
+            `The other ${others.length} stay sharing. ${invite.display_name} keeps the room on ` +
+            `their own invite, so the totals will go up by one.`
+    if (!confirm(message)) return
 
     setSaving(true)
     await Promise.all([
       patchInvite(invite.id, { room_share_id: null }),
-      ...(partner ? [patchInvite(partner.id, { room_share_id: null })] : []),
+      // Only when removing this one would leave a single person behind
+      ...(strandedAlone ? [patchInvite(others[0].id, { room_share_id: null })] : []),
     ])
     await load()
     setSaving(false)
@@ -588,11 +616,17 @@ export function AdminDashboard() {
           <StatCard label="FRI"       value={attendingFri} />
           <StatCard label="SUN"       value={attendingSun} />
         </StatGroup>
-        <StatGroup title="ROOMS" cols="grid-cols-2 md:grid-cols-4">
-          <StatCard label="MH DBL"    value={`${mainHouseRooms}/14`} />
-          <StatCard label="GDN DBL"   value={`${gardenDblRooms}/14`} />
-          <StatCard label="GDN SGL"   value={`${gardenSglRooms}/2`} />
-          <StatCard label="TREEHOUSE" value={`${treehouseRooms}/1`} />
+        {/* Driven off the room list so adding a room type here is a one-line
+            change in rooms.ts, and the capacities can't drift from the ones
+            the editor uses. */}
+        <StatGroup title="ROOMS" cols="grid-cols-2 md:grid-cols-5">
+          {ROOM_TYPE_ENTRIES.map(([type, info]) => (
+            <StatCard
+              key={type}
+              label={info.shortLabel}
+              value={`${roomTotals[type] ?? 0}/${info.capacity}`}
+            />
+          ))}
         </StatGroup>
       </div>
 
@@ -798,7 +832,7 @@ export function AdminDashboard() {
 
                   {invite.room_share_id && (
                     <span className="font-[family-name:var(--font-vt323)] text-xs tracking-widest" style={{ color: '#E07B5A' }}>
-                      🔗 {(sharePartnerName(invites, invite) ?? 'SHARED').toUpperCase()}
+                      🔗 {(sharePartnerNames(invites, invite) || 'SHARED').toUpperCase()}
                     </span>
                   )}
 
@@ -843,8 +877,15 @@ export function AdminDashboard() {
                     >
                       <option value="">SHARE WITH...</option>
                       {invites
-                        .filter(i => i.id !== invite.id && !i.room_share_id)
-                        .map(i => <option key={i.id} value={i.id}>{i.display_name}</option>)}
+                        .filter(i => i.id !== invite.id)
+                        .map(i => {
+                          const withWhom = sharePartnerNames(invites, i)
+                          return (
+                            <option key={i.id} value={i.id}>
+                              {i.display_name}{withWhom ? ` — already with ${withWhom}` : ''}
+                            </option>
+                          )
+                        })}
                     </select>
                   ) : (
                     <button className={btn} style={{ boxShadow: RAISED }} disabled={saving}

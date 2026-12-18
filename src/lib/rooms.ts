@@ -21,6 +21,9 @@ export const ROOM_TYPES = {
   main_house_double: { label: 'Main House Double', shortLabel: 'MH DBL',    price: '£150 per night',  capacity: 14 },
   garden_double:     { label: 'Garden Double',     shortLabel: 'GDN DBL',   price: '£150 per night',  capacity: 14 },
   garden_single:     { label: 'Garden Single',     shortLabel: 'GDN SGL',   price: '£75 per night',   capacity: 2  },
+  // Three single beds in one garden room. The price is for the whole room, so
+  // whoever is in it splits it; the shared-room note on the RSVP says so.
+  garden_triple:     { label: 'Garden Triple',     shortLabel: 'GDN TRI',   price: '£170 per night',  capacity: 1  },
   treehouse:         { label: 'The Treehouse',     shortLabel: 'TREEHOUSE', price: '£6967 per night', capacity: 1  },
 } satisfies Record<string, RoomInfo>
 
@@ -33,4 +36,16 @@ export const ROOM_TYPE_ENTRIES = Object.entries(ROOM_TYPES) as [RoomType, RoomIn
 // rather than throwing, which every caller already handles.
 export function roomInfo(key: string): RoomInfo | undefined {
   return (ROOM_TYPES as Record<string, RoomInfo>)[key]
+}
+
+/**
+ * "Athena", "Athena and Serena", "Athena, Serena and Bob".
+ *
+ * Lives here rather than in room-share.ts because that module imports the
+ * service-role Supabase client and must never reach the browser bundle, while
+ * RsvpForm already imports from this file.
+ */
+export function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? ''
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
 }
